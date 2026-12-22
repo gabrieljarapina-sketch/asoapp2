@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ASO · All Social in One</title>
+<meta name="claude:search" content="ASO (All Social in One): prototipo de una app de pestañas para tener todas tus redes y apps en un solo lugar, con atajos a apps instaladas o .apk y una versión Pro con espacios, temas y bienestar digital. Estilo Windows 11 con pestañas inferiores como las hojas de Excel, iconos de marca o imágenes de la galería, botón atrás tipo Android, barra de navegación y ajustes para tema claro u oscuro, vista escritorio o móvil y edición de aplicaciones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f3f3;--ink:#1b1b1b;--mute:#5f5f5f;--card:#fff;--line:#e0e0e0;--bar:#e6e6e6;--field:#f5f5f5;--hov:rgba(0,0,0,.07);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#202020;--ink:#fff;--mute:#a6a6a6;--card:#2b2b2b;--line:#404040;--bar:#161616;--field:#1f1f1f;--hov:rgba(255,255,255,.1)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;display:grid;place-items:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:4px}
+:focus-visible{outline:2px solid var(--acc,#0067c0);outline-offset:-2px}
+.app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+@media (min-width:600px){.app.mob{max-width:430px;height:min(860px,calc(100% - 32px));border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.3);border:1px solid var(--line)}}
+#tb{display:flex;align-items:center;gap:4px;padding:8px 10px;background:var(--card);flex:none}
+.ib{min-width:34px;height:34px;font-size:17px}
+.ib:hover:not(:disabled),.tab:hover,.pill:hover,#gear:hover{background:var(--hov)}
+.ib:disabled{opacity:.35;cursor:default}
+.addr{flex:1;min-width:0;margin-left:6px;padding:7px 12px;border-radius:4px;background:var(--field);border:1px solid var(--line);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ld{height:3px;flex:none;transform-origin:left}
+#ld.load{animation:ld .7s ease-out}
+@keyframes ld{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+main{flex:1;overflow:auto;padding:20px 16px}
+.page{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.page h1{margin:0 0 4px;font-size:24px;font-weight:600;display:flex;align-items:center;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px}
+button.card:hover{border-color:var(--mute)}
+.sk{border-radius:2px;background:var(--line)}
+.note{font-size:14px;line-height:1.5;color:var(--mute);margin:4px 0 0}
+.note b{color:var(--ink)}
+#bar{flex:none;display:flex;align-items:flex-end;background:var(--bar);border-top:1px solid var(--line);height:40px}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:none;min-width:0}
+#tabs::-webkit-scrollbar{display:none}
+.tab{--c:#888;flex:none;height:37px;min-width:52px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--mute);border-radius:0;border-right:1px solid var(--line);border-bottom:3px solid var(--c)}
+.tab.on{background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--ink);font-weight:600}
+.ico{font-size:19px;line-height:1;display:inline-flex;align-items:center}.ico img,.ico svg{width:22px;height:22px;display:block;border-radius:5px}.page h1 .ico{font-size:28px}.page h1 .ico img,.page h1 .ico svg{width:32px;height:32px}#f-pv{font-size:30px}#f-pv img,#f-pv svg{width:40px;height:40px}
+#add,#bk{height:37px;font-size:20px;border-radius:0}#bk svg{display:block;margin:auto}
+.sp{flex:1}
+#gear{height:40px;width:52px;font-size:26px;line-height:1;border-radius:0;color:var(--mute)}#gear:hover{color:var(--ink)}
+#sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;opacity:0;pointer-events:none;transition:opacity .2s}
+#sheet.open{opacity:1;pointer-events:auto}
+.panel{overflow:auto;background:var(--bg);color:var(--ink);padding:20px 18px;transition:transform .25s;border:1px solid var(--line)}
+.desk #sheet{justify-content:flex-end}
+.desk .panel{width:min(400px,100%);height:100%;border-radius:8px 0 0 8px;transform:translateX(40px)}
+.mob #sheet{align-items:flex-end}
+.mob .panel{width:100%;max-height:90%;border-radius:8px 8px 0 0;transform:translateY(40px)}
+#sheet.open .panel{transform:none}
+@media (prefers-reduced-motion:reduce){.panel,#sheet,#ld.load{transition:none;animation:none}}
+.panel h2{margin:0 0 12px;font-size:20px;font-weight:600}
+.panel h3{margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.hint{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
+.seg button{padding:7px 12px;font-size:13px;border-radius:0}
+.seg .on{background:var(--acc,#0067c0);color:var(--onacc,#fff)}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:4px;margin-bottom:6px}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+.txt{flex:1;min-width:0}
+.txt b{display:block;font-size:15px;font-weight:600}
+.txt small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{padding:6px 8px;font-size:16px}
+.pill{padding:8px 16px;border-radius:4px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.pill.main{background:var(--acc,#0067c0);color:var(--onacc,#fff);border-color:var(--acc,#0067c0)}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}
+input[type=text]{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+.pal{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
+.pal .dot{width:30px;height:30px;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--ink)}
+.err{color:#c42b1c;font-size:13px;margin-top:8px;min-height:1em}
+.pick button{display:flex;width:100%;align-items:center;gap:12px;padding:10px;border-radius:4px;font-size:15px;text-align:left}
+.pick button:hover{background:var(--hov)}
+.pick-l{display:flex;align-items:center;gap:12px;padding:10px;font-size:15px;color:var(--ink);cursor:pointer;margin:0}.pick-l:hover{background:var(--hov)}
+#pro{position:absolute;inset:0;z-index:5;background:var(--bg);display:none;overflow:auto}#pro.on{display:block}.pbody{max-width:760px;margin:0 auto;padding:16px}
+.ws{margin-left:6px;padding:7px 10px;font-size:13px;background:var(--field);border:1px solid var(--line);white-space:nowrap}
+select{padding:7px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.foc .tab:not(.on){opacity:.4}
+.tab{position:relative}.bdg{background:#d13438;color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:4px}.tab .bdg{position:absolute;top:1px;right:2px;margin:0}
+#bell{position:relative}#bell .bdg{position:absolute;top:0;right:-2px;margin:0}
+@media (max-width:480px){#tb{gap:2px;padding:8px 6px}#tb .ib{min-width:30px}.ws{max-width:84px;overflow:hidden;text-overflow:ellipsis;padding:7px 8px;margin-left:2px}}
+#cap{height:37px;border-radius:0;font-size:17px;color:var(--ink)}#cap.rec{background:#d13438;color:#fff;font-size:13px;font-weight:700;padding:0 10px}
+#toast{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:4px;font-size:13px;display:none;z-index:9;max-width:90%;cursor:pointer}#toast.on{display:block}
+textarea{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;resize:vertical}
+#pay{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}#pay.on{display:flex}
+#pay .box{width:min(440px,100%);background:var(--card);color:var(--ink);border-radius:8px 8px 0 0;padding:18px;box-sizing:border-box}
+@media (min-width:600px){#pay{align-items:center}#pay .box{border-radius:8px}}
+.opt{display:flex;width:100%;align-items:center;gap:10px;padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:4px;text-align:left}.opt.on{border-color:var(--acc,#0067c0);box-shadow:inset 0 0 0 1px var(--acc,#0067c0)}
+#lock{position:absolute;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto}#lock.on{display:flex}
+.kp{display:grid;grid-template-columns:repeat(3,72px);gap:10px;margin-top:8px}.kp button{height:54px;font-size:22px;background:var(--card);border:1px solid var(--line)}.kp button:active{background:var(--hov)}
+.pd{display:flex;gap:12px;margin:14px}.pd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.pd i.f{background:var(--ink)}
+:root[data-pack="excel"]{--bg:#eef6f0;--ink:#14301a;--mute:#4f6b56;--card:#fff;--line:#cfe0d1;--bar:#d3e7d8;--field:#f4faf5;--hov:rgba(0,0,0,.07)}
+:root[data-pack="noche"]{--bg:#0d1321;--ink:#e8edf7;--mute:#94a3c4;--card:#1d2740;--line:#2d3a5c;--bar:#080d18;--field:#141c30;--hov:rgba(255,255,255,.1)}
+:root[data-pack="papel"]{--bg:#f6f0e4;--ink:#3a2e1a;--mute:#7a6a4d;--card:#fffaf0;--line:#dcd0b7;--bar:#e8dfcb;--field:#fbf5e8;--hov:rgba(0,0,0,.07)}
+:root[data-pack="neon"]{--bg:#120a1f;--ink:#f3e8ff;--mute:#b79ad6;--card:#1f1233;--line:#3a2360;--bar:#0b0614;--field:#170d28;--hov:rgba(255,255,255,.1)}
+</style>
+</head>
+<body>
+<div class="app desk" id="app">
+  <div id="tb">
+    <button class="ib" id="back" aria-label="Atrás">←</button><button class="ib" id="fwd" aria-label="Adelante">→</button><button class="ib" id="rel" aria-label="Recargar">⟳</button>
+    <div class="addr" id="addr"></div><button class="ib" id="srch" aria-label="Búsqueda universal">🔍</button><button class="ib" id="bell" aria-label="Bandeja unificada">🔔</button><button class="ib" id="snd" aria-label="Enviar a otra pestaña">📨</button><button class="ws" id="wsb"></button>
+  </div>
+  <div id="ld"></div>
+  <main id="view"></main>
+  <nav id="bar"><div id="tabs"></div><button class="ib" id="add" aria-label="Agregar aplicación">+</button><button class="ib" id="bk" aria-label="Atrás"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M18 4v16L6 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="ib" id="cap" title="1 toque: nota de voz · 2 toques: captura" aria-label="Nota de voz o captura"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span class="sp"></span><button id="gear" aria-label="Ajustes" title="Ajustes">⚙</button></nav>
+  <div id="toast" role="status"></div><section id="pro"></section><div id="pay"></div><div id="lock"></div>
+  <div id="sheet"><div class="panel" id="panel"></div></div>
+</div>
+<script>
+const PRESETS=[
+["Facebook","https://www.facebook.com","#1877F2",0,"👍","facebook"],["Instagram","https://www.instagram.com","#E1306C",0,"📸","instagram"],
+["TikTok","https://www.tiktok.com","#FE2C55",0,"🎵","tiktok"],["Spotify","https://open.spotify.com","#1DB954",1,"🎧","spotify"],
+["YouTube","https://www.youtube.com","#FF0000",0,"▶️"],["X (Twitter)","https://x.com","#1D9BF0",0,"✖️"],
+["WhatsApp Web","https://web.whatsapp.com","#25D366",1,"💬","whatsapp"],["Telegram","https://web.telegram.org/a/","#27A7E7",0,"✈️"],
+["Pinterest","https://www.pinterest.com","#E60023",0,"📌"],["Reddit","https://www.reddit.com","#FF4500",0,"👽"],["Twitch","https://www.twitch.tv","#9146FF",0,"🎮"]];
+const PALETTE=["#1877F2","#E1306C","#FE2C55","#1DB954","#FF0000","#25D366","#27A7E7","#E60023","#FF4500","#9146FF","#FFB300","#00BCD4"];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const mk=p=>({id:uid(),name:p[0],url:p[1],color:p[2],desktop:!!p[3],ico:p[4],logo:p[5]||null});
+const nt="M13.2 4.5h2.6c.2 1.7 1.2 2.9 2.9 3.1v2.6c-1.1 0-2.1-.3-2.9-.9v5.4a5 5 0 1 1-5-5c.3 0 .5 0 .8.1v2.7a2.4 2.4 0 1 0 1.6 2.2z";
+const LOGOS={
+facebook:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#1877F2"/><path d="M16.6 24v-8.6h2.9l.5-3.4h-3.4V9.9c0-1 .4-1.7 1.8-1.7H20V5.2c-.3 0-1.4-.2-2.6-.2-2.6 0-4.3 1.6-4.3 4.4V12H10v3.4h3.1V24z" fill="#fff"/></svg>',
+instagram:'<svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#ig)"/><rect x="5" y="5" width="14" height="14" rx="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1" fill="#fff"/></svg>',
+tiktok:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#000"/><path d="'+nt+'" fill="#25F4EE" transform="translate(-.8 -.6)"/><path d="'+nt+'" fill="#FE2C55" transform="translate(.8 .6)"/><path d="'+nt+'" fill="#fff"/></svg>',
+spotify:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1DB954"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.5 9c4.2-1.2 8.6-.9 12.8 1.3" stroke-width="2"/><path d="M6.3 12.5c3.5-.9 7-.6 10.3 1.1" stroke-width="1.7"/><path d="M7.2 15.8c2.8-.7 5.5-.4 8.2.9" stroke-width="1.4"/></g></svg>',
+whatsapp:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#25D366"/><path d="M12 4.6a7.4 7.4 0 0 0-6.4 11.1L4.6 19.4l3.8-1A7.4 7.4 0 1 0 12 4.6z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.4 8.6c.2-.4.5-.4.7-.4l.6 1.3c.1.3-.4.8-.6 1 .6 1.2 1.6 2.1 2.8 2.7.3-.3.7-.9 1-.8l1.3.6c.1.3-.1.8-.5 1.1-.7.5-1.8.5-3.4-.4-1.6-.9-2.6-2.300-3-3.4-.2-.6 0-1.400.3-1.700z" fill="#fff"/></svg>'};
+const icon=i=>i.img?`<img src="${i.img}" alt="">`:(i.logo&&LOGOS[i.logo])||esc(i.ico||"🌐");
+function toIcon(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);cb(c.toDataURL("image/png"))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
+const defs=()=>PRESETS.slice(0,4).map(mk);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const okHex=s=>/^#[0-9a-fA-F]{6}$/.test(s.trim());
+const $=id=>document.getElementById(id);
+let D;try{D=JSON.parse(localStorage.getItem("tei2")||"null")}catch(e){}
+let W=D&&Array.isArray(D.W)&&D.W.length?D.W:[{name:"Personal",items:D&&Array.isArray(D.items)&&D.items.length?D.items:defs()},{name:"Trabajo",items:[mk(PRESETS[6]),mk(PRESETS[7])]}];
+let wi=Math.min(D&&D.wi||0,W.length-1);
+let items=W[wi].items;
+W.forEach(w=>w.items.forEach(i=>{if(i.logo===undefined){const p=PRESETS.find(x=>x[0]===i.name);i.logo=p&&p[5]||null}}));
+let S=Object.assign({theme:"light",view:"desk",tabs:"icon",pro:false,pack:"def",focus:false,lim:{},lock:true,code:"1234",msgs:[],lastMsg:-1,links:true,acc:"#0067c0"},D&&D.S);
+if((S.v||0)<3){W.forEach(w=>w.items.forEach(i=>{if(!i.logo&&!i.img&&i.name==="WhatsApp Web")i.logo="whatsapp";if(i.url)i.url=i.url.replace("//m.facebook.com","//www.facebook.com").replace("//m.youtube.com","//www.youtube.com").replace("//m.twitch.tv","//www.twitch.tv")}));S.v=3}
+const save=()=>{W[wi].items=items;try{localStorage.setItem("tei2",JSON.stringify({W,wi,S,cur,H}))}catch(e){}};
+let cur=D&&D.cur&&items.find(i=>i.id===D.cur)?D.cur:items[0]&&items[0].id,mode="list",ask=null,ed=null,isNew=false;
+const H=(D&&D.H)||{};const hs=id=>H[id]||(H[id]={s:["/"],i:0});
+const host=u=>{try{return new URL(u).host}catch(e){return u}};
+
+function render(){
+  if(!items.find(i=>i.id===cur))cur=items[0]&&items[0].id;
+  if(cur)N[cur]=[];
+  save();
+  document.documentElement.dataset.theme=S.theme;document.documentElement.dataset.pack=S.pro?S.pack:"def";{const r=document.documentElement.style,a=S.acc||"#0067c0";r.setProperty("--acc",a);r.setProperty("--onacc",onAcc(a))}$("app").className="app "+S.view+(S.pro&&S.focus?" foc":"");$("wsb").textContent="🗂 "+W[wi].name+" ▾";{const tot=items.reduce((s,i)=>s+(N[i.id]||[]).length,0);$("bell").innerHTML="🔔"+(tot?`<b class="bdg">${tot}</b>`:"")}
+  $("tabs").innerHTML=items.map(i=>`<button class="tab${i.id===cur?" on":""}" data-tab="${i.id}" title="${esc(i.name)}" aria-label="${esc(i.name)}" style="--c:${i.color}">${S.tabs!=="name"?`<span class="ico">${icon(i)}</span>`:""}${S.tabs!=="icon"||i.apk?`<span>${esc(i.name)}</span>`:""}${(N[i.id]||[]).length?`<b class="bdg">${N[i.id].length}</b>`:""}</button>`).join("");
+  const it=items.find(i=>i.id===cur);
+  if(!it){$("addr").textContent="";$("ld").style.background="transparent";$("view").innerHTML='<p class="note">No hay aplicaciones. Toca + para agregar una.</p>';return}
+  const h=hs(it.id),path=h.s[h.i];
+  $("ld").style.background=it.color;
+  $("addr").textContent=it.kind==="app"?"📱 "+(it.pkg||"app"):"🔒 "+host(eu(it))+(path==="/"?"":path);
+  $("back").disabled=$("bk").disabled=h.i===0;$("fwd").disabled=h.i>=h.s.length-1;
+  const sk=(a,b)=>`<div class="sk" style="height:${a}px;width:${b}%;margin-top:10px"></div>`;
+  $("view").innerHTML=blocked(it)||`<div class="page"><h1><span class="ico">${icon(it)}</span>${esc(it.name)}</h1>${shared(it)}`+(path==="/"
+   ?[1,2,3].map(n=>`<button class="card" data-go="1">${sk(16,45+n*10)}${n===2?sk(120,100):sk(12,90)}${sk(12,65)}</button>`).join("")
+   :`<div class="card"><b>${path.startsWith("/search")?"Resultados de muestra para “"+esc(decodeURIComponent(path.split("q=")[1]||""))+"”":"Publicación abierta"}</b>${sk(160,100)}${sk(12,80)}<div class="acts"><button class="pill" data-dl="1">⬇ Descargar</button></div></div><p class="note">Pulsa ← para volver.</p>`)+
+   `<p class="note"><b>Vista de muestra.</b> En la app de Android esta zona carga el sitio real de ${esc(it.name)} y recuerda tu sesión al cambiar de pestaña.${it.desktop?" Esta pestaña usa modo escritorio.":""}</p></div>`;
+}
+const cp=()=>items.find(i=>i.id===cur);
+$("view").addEventListener("click",e=>{if(e.target.closest("[data-go]")){const h=hs(cur);h.s=h.s.slice(0,h.i+1);h.s.push("/p/"+uid().slice(0,4));h.i++;render()}});
+$("back").onclick=()=>{hs(cur).i--;render()};
+$("bk").onclick=()=>{if($("pro").classList.contains("on")){$("pro").classList.remove("on");return}if(hs(cur).i>0){hs(cur).i--;render()}};
+$("fwd").onclick=()=>{hs(cur).i++;render()};
+$("rel").onclick=()=>{const l=$("ld");l.classList.remove("load");void l.offsetWidth;l.classList.add("load")};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){cur=b.dataset.tab;render()}});
+
+const seg=(k,opts)=>`<div class="seg">`+opts.map(o=>`<button data-a="set" data-k="${k}" data-v="${o[0]}" class="${S[k]===o[0]?"on":""}">${o[1]}</button>`).join("")+`</div>`;
+function sheet(){
+  if(mode==="inst")return instRender();if(mode==="notes")return notesRender();if(mode==="inbox")return inboxRender();if(mode==="search")return searchRender();if(mode==="tabmenu")return tabMenuRender();if(mode==="dl")return dlRender();if(mode==="links")return linksRender();if(mode==="send")return sendRender();if(mode==="lockset")return lockSetRender();
+  const p=$("panel");
+  if(mode==="list"){
+    p.innerHTML=`<h2>Ajustes</h2><p class="hint">ASO · All Social in One · Mantén pulsada (o clic derecho en) una pestaña para ver sus opciones</p><button class="card" data-a="pro" style="margin-bottom:6px">✨ <b>ASO Pro</b> · espacios, temas y bienestar digital</button><button class="card" data-a="notes" style="margin-bottom:6px">${MIC} <b>Notas y capturas</b> · ${NOTES.length} guardadas</button><button class="card" data-a="lockset" style="margin-bottom:6px">🔐 <b>Código de acceso</b> · ${S.lock?"activado":"desactivado"}</button><button class="card" data-a="dl" style="margin-bottom:6px">📥 <b>Descargas</b> · ${DL.length} archivos</button><button class="card" data-a="links" style="margin-bottom:6px">🔗 <b>Abrir enlaces en ASO</b> · ${S.links?"activado":"desactivado"}</button><h3>Apariencia</h3>
+    <div class="set">Tema ${seg("theme",[["light","Claro"],["dark","Oscuro"]])}</div>
+    <div class="set">Vista ${seg("view",[["desk","Escritorio"],["mob","Móvil"]])}</div>
+    <div class="set">Pestañas ${seg("tabs",[["icon","Iconos"],["name","Nombres"],["both","Ambos"]])}</div>
+    <div class="set">Color del tema<div class="acts" style="margin:0;gap:6px">${ACCS.map(c=>`<i class="dot" data-a="acc" data-c="${c}" role="button" aria-label="Color ${c}" style="background:${c};cursor:pointer;${(S.acc||"#0067c0")===c?"outline:2px solid var(--ink);outline-offset:2px":""}"></i>`).join("")}</div></div>
+    <h3>Mis aplicaciones</h3><p class="hint">Edita icono, nombre, enlace y color. Usa ↑ ↓ para ordenar.</p>`+
+    items.map((i,n)=>`<div class="row"><span class="ico">${icon(i)}</span><i class="dot" style="background:${i.color}"></i><div class="txt"><b>${esc(i.name)}</b><small>${esc(i.kind==="app"?i.pkg||"app":i.url)}${i.desktop?" · escritorio":""}</small></div>`+
+      (ask===i.id?`<button class="pill" data-a="yes" data-id="${i.id}">Quitar</button><button class="pill" data-a="no">Cancelar</button>`
+      :`<button class="ic" data-a="up" data-n="${n}" aria-label="Subir">↑</button><button class="ic" data-a="down" data-n="${n}" aria-label="Bajar">↓</button><button class="ic" data-a="edit" data-id="${i.id}" aria-label="Editar">✎</button><button class="ic" data-a="del" data-id="${i.id}" aria-label="Quitar">✕</button>`)+`</div>`).join("")+
+    `<div class="acts"><button class="pill main" data-a="add">+ Agregar</button><button class="pill" data-a="reset">Restablecer apps</button><button class="pill" data-a="close">Listo</button></div>`;
+  }else if(mode==="presets"){
+    p.innerHTML=`<h2>Agregar aplicación</h2><div class="pick">`+PRESETS.map((x,n)=>`<button data-a="pick" data-n="${n}"><span class="ico">${icon({ico:x[4],logo:x[5]})}</span>${esc(x[0])}</button>`).join("")+
+      `<button data-a="pick" data-n="-1"><span class="ico">🌐</span>Personalizada…</button><button data-a="inst"><span class="ico">📱</span>App instalada…</button>${S.pro?`<label class="pick-l" for="f-apk"><span class="ico">📦</span>Archivo .apk…</label><input type="file" id="f-apk" accept=".apk,application/vnd.android.package-archive" hidden>`:`<button data-a="apkpro"><span class="ico">📦</span>Archivo .apk… 🔒 Pro</button>`}</div><div class="acts"><button class="pill" data-a="back">Volver</button></div>`;
+  }else{
+    p.innerHTML=`<h2>${isNew?"Nueva aplicación":"Editar aplicación"}</h2>
+    <label>Icono</label><div class="row" style="border:0;padding:0;background:none"><span class="ico" id="f-pv">${icon(ed)}</span><label class="pill" for="f-file" style="margin:0;display:inline-block;font-size:14px;color:var(--ink);cursor:pointer">Elegir de la galería</label><input type="file" id="f-file" accept="image/*" hidden><button class="pill" data-a="noimg">Quitar imagen</button></div>
+    <label for="f-ico">…o un emoji o una letra</label><input type="text" id="f-ico" value="${esc(ed.ico||"")}" maxlength="4">
+    <label for="f-name">Nombre</label><input type="text" id="f-name" value="${esc(ed.name)}">
+    <label for="f-url">${ed.kind==="app"?"Paquete":"Enlace"}</label><input type="text" id="f-url" value="${esc(ed.kind==="app"?ed.pkg||"":ed.url)}"${ed.kind==="app"?" readonly":""} inputmode="url" autocapitalize="off">
+    <label for="f-hex">Color de la pestaña</label>
+    <div class="row" style="border:0;padding:0;background:none"><input type="text" id="f-hex" value="${ed.color}" maxlength="7"><i class="dot" id="f-prev" style="background:${ed.color};width:32px;height:32px"></i></div>
+    <div class="pal">${PALETTE.map(c=>`<i class="dot" data-a="col" data-c="${c}" style="background:${c}"></i>`).join("")}</div>
+    <label class="chk"><input type="checkbox" id="f-desk" ${ed.desktop?"checked":""}> Modo escritorio del sitio (Spotify, WhatsApp Web)</label>
+    <div class="err" id="f-err" role="alert"></div>
+    <div class="acts"><button class="pill main" data-a="save">Guardar</button><button class="pill" data-a="back">Cancelar</button></div>`;
+    $("f-hex").addEventListener("input",e=>{if(okHex(e.target.value))$("f-prev").style.background=e.target.value});
+    $("f-file").addEventListener("change",e=>{const f=e.target.files[0];if(f)toIcon(f,u=>{if(u){ed.img=u;$("f-pv").innerHTML=icon(ed)}else $("f-err").textContent="No se pudo leer esa imagen."})});
+    $("f-ico").addEventListener("input",e=>{ed.ico=e.target.value;ed.img=null;ed.logo=null;$("f-pv").innerHTML=icon(ed)});
+  }
+}
+const open=()=>{mode="list";ask=null;sheet();$("sheet").classList.add("open")};
+const close=()=>$("sheet").classList.remove("open");
+$("gear").onclick=open;
+$("add").onclick=()=>{mode="presets";sheet();$("sheet").classList.add("open")};
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("pro").classList.remove("on")}});
+$("panel").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,n=+b.dataset.n,id=b.dataset.id;
+  if(a==="close")close();
+  else if(a==="pro"){close();openPro()}
+  else if(a==="apkpro"){close();openPro();$("pm").textContent="Instalar .apk es una función Pro. Toca Probar Pro para desbloquearla."}
+  else if(a==="notes"){mode="notes";sheet()}
+  else if(a==="lockset"){mode="lockset";sheet()}
+  else if(a==="lsave"){const c=$("lc").value.trim(),on=$("lon").checked;if(on&&!/^\d{4}$/.test(c)){$("le").textContent="El código debe tener 4 números.";return}S.lock=on;if(/^\d{4}$/.test(c))S.code=c;S.msgs=$("lm").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,50);save();mode="list";sheet();toast("Código y frases guardados")}
+  else if(a==="sgo"){goSearch(id)}
+  else if(a==="sall"){goSearch(null)}
+  else if(a==="stab"){SQ.t=id;searchRes()}
+  else if(a==="send"){sendTo(id)}
+  else if(a==="tm-rel"){close();cur=TM;render();$("rel").click()}
+  else if(a==="tm-pin"){const t=items.find(x=>x.id===TM);t.pin=!t.pin;if(t.pin){items.splice(items.indexOf(t),1);items.unshift(t)}save();render();tabMenuRender()}
+  else if(a==="tm-mute"){const t=items.find(x=>x.id===TM);t.mute=!t.mute;if(t.mute)N[t.id]=[];render();tabMenuRender()}
+  else if(a==="tm-dup"){const t=items.find(x=>x.id===TM),c={...t,id:uid(),name:t.name+" 2"};items.splice(items.indexOf(t)+1,0,c);T[c.id]=0;N[c.id]=[];save();render();tabMenuRender()}
+  else if(a==="tm-mv"){if(!S.pro){close();openPro();$("pm").textContent="Mover entre espacios es una función Pro.";return}const t=items.find(x=>x.id===TM);items.splice(items.indexOf(t),1);W[n].items.push(t);save();render();close();toast("Movida a "+W[n].name)}
+  else if(a==="tm-ask"){tmAsk=1;tabMenuRender()}
+  else if(a==="tm-del"){items=items.filter(x=>x.id!==TM);save();render();close()}
+  else if(a==="dl"){mode="dl";sheet()}
+  else if(a==="dldel"){DL.splice(n,1);dlRender()}
+  else if(a==="links"){mode="links";sheet()}
+  else if(a==="acc"){S.acc=b.dataset.c;save();render();sheet()}
+  else if(a==="lkgo"){const v=$("lku").value.trim();let u;try{u=new URL(/^https?:\/\//i.test(v)?v:"https://"+v)}catch(x){$("lke").textContent="Ese enlace no es válido.";return}
+   if(!S.links){$("lke").textContent="Activa la opción para probar.";return}
+   const h=u.host.replace(/^www\.|^m\./,""),t=webs().find(i=>{try{return new URL(i.url).host.replace(/^www\.|^m\./,"")===h}catch(x){return false}});
+   if(t){const q=hs(t.id);q.s=q.s.slice(0,q.i+1);q.s.push(u.pathname+u.search||"/");q.i++;cur=t.id;close();render();toast("🔗 Abierto en "+t.name)}
+   else{const n=h.split(".")[0],it={id:uid(),name:n[0].toUpperCase()+n.slice(1),url:u.origin,color:PALETTE[0],desktop:false,ico:"🌐",logo:null};items.push(it);T[it.id]=0;N[it.id]=[];if(u.pathname.length>1){const q=hs(it.id);q.s.push(u.pathname);q.i=1}cur=it.id;save();close();render();toast("🔗 Pestaña nueva: "+it.name)}}
+  else if(a==="ndel"){NOTES.splice(n,1);notesRender()}
+  else if(a==="go"){cur=id;close();render()}
+  else if(a==="clr"){Object.keys(N).forEach(k=>N[k]=[]);render();inboxRender()}
+  else if(a==="inst"){mode="inst";sheet()}
+  else if(a==="app"){const x=INST[n];addApp({name:x[0],pkg:x[1],ico:x[2],color:x[3]})}
+  else if(a==="set"){S[b.dataset.k]=b.dataset.v;save();render();sheet()}
+  else if(a==="up"&&n>0){items.splice(n-1,0,items.splice(n,1)[0]);save();render();sheet()}
+  else if(a==="down"&&n<items.length-1){items.splice(n+1,0,items.splice(n,1)[0]);save();render();sheet()}
+  else if(a==="del"){ask=id;sheet()}
+  else if(a==="no"){ask=null;sheet()}
+  else if(a==="yes"){items=items.filter(i=>i.id!==id);ask=null;save();render();sheet()}
+  else if(a==="edit"){ed={...items.find(i=>i.id===id)};isNew=false;mode="edit";sheet()}
+  else if(a==="add"){mode="presets";sheet()}
+  else if(a==="pick"){ed=n>=0?mk(PRESETS[n]):{id:uid(),name:"",url:"https://",color:PALETTE[0],desktop:false,ico:"🌐"};isNew=true;mode="edit";sheet()}
+  else if(a==="back"){mode=(isNew&&mode==="edit")||mode==="inst"?"presets":"list";sheet()}
+  else if(a==="reset"){items=defs();cur=items[0].id;save();render();sheet()}
+  else if(a==="noimg"){ed.img=null;$("f-pv").innerHTML=icon(ed)}
+  else if(a==="col"){$("f-hex").value=b.dataset.c;$("f-prev").style.background=b.dataset.c}
+  else if(a==="save"){
+    const name=$("f-name").value.trim(),hex=$("f-hex").value.trim();let url=$("f-url").value.trim();
+    if(!name||(ed.kind!=="app"&&(!url||url==="https://"))){$("f-err").textContent="Falta el nombre o el enlace.";return}
+    if(!okHex(hex)){$("f-err").textContent="El color debe tener el formato #RRGGBB.";return}
+    if(ed.kind!=="app"&&!/^https?:\/\//i.test(url))url="https://"+url;
+    Object.assign(ed,{name,...(ed.kind==="app"?{}:{url}),color:hex.toUpperCase(),desktop:$("f-desk").checked,ico:$("f-ico").value.trim()||name[0].toUpperCase()});
+    if(isNew){items.push(ed);cur=ed.id}else items=items.map(i=>i.id===ed.id?ed:i);
+    save();render();mode="list";sheet();
+  }
+});
+const PACKS=[["def","Predeterminado","#0067c0"],["excel","Excel","#1D6F42"],["noche","Medianoche","#4C6EF5"],["papel","Papel","#B8860B"],["neon","Neón","#C026D3"]];
+const LIMS=[0,15,30,60],OK={},T={};
+const INST=[["1.1.1.1","com.cloudflare.onedotonedotonedotone","☁️","#F6821F"],["WhatsApp","com.whatsapp","💬","#25D366"],["Telegram","org.telegram.messenger","✈️","#27A7E7"],["Samsung Notes","com.samsung.android.app.notes","📝","#F5B400"],["Chrome","com.android.chrome","🌐","#4285F4"],["Calculadora","com.sec.android.app.popupcalculator","🧮","#607D8B"]];
+W.forEach(w=>w.items.forEach((i,n)=>{T[i.id]=[2520,1860,1500,900][n%4]}));
+setInterval(()=>{if(cur&&!document.hidden&&!$("pro").classList.contains("on"))T[cur]=(T[cur]||0)+1},1000);
+function addApp(a){const it={id:uid(),kind:"app",name:a.name,url:"",color:a.color,desktop:false,ico:a.ico,logo:null,pkg:a.pkg,apk:a.apk||0};items.push(it);cur=it.id;T[it.id]=0;save();render();close()}
+function blocked(it){
+ const lim=S.pro&&S.lim[it.id];
+ if(lim&&(T[it.id]||0)>=lim*60&&!OK[it.id])return `<div class="page"><div class="card"><b>⏳ Límite diario alcanzado</b><p class="note">Llevas ${Math.round(T[it.id]/60)} min en ${esc(it.name)} hoy (límite: ${lim} min).</p><div class="acts"><button class="pill" data-ok="${it.id}">Seguir hoy</button></div></div></div>`;
+ if(it.kind!=="app")return "";
+ return `<div class="page"><h1><span class="ico">${icon(it)}</span>${esc(it.name)}</h1><div class="card"><b>${it.apk?"Archivo APK":"Aplicación instalada"}</b><p class="note">${esc(it.pkg||"")}</p><div class="acts"><button class="pill main" data-ap="Abriendo a pantalla completa…">Abrir</button><button class="pill" data-ap="Abriendo en ventana flotante…">Ventana flotante</button><button class="pill" data-ap="Abriendo en pantalla dividida…">Pantalla dividida</button></div><p class="note" id="apm"></p></div><p class="note"><b>Cómo funciona.</b> Android no permite mostrar otra app dentro de una pestaña. ASO la abre aparte (completa, flotante o dividida) y la tecla atrás te devuelve aquí.${it.apk?" Los .apk se entregarán por un enlace privado solo para suscritos (por definir).":""}</p></div>`}
+function instRender(){$("panel").innerHTML=`<h2>Apps instaladas</h2><p class="hint">Lista de ejemplo. En el celular saldrían tus apps instaladas.</p><div class="pick">`+INST.map((x,n)=>`<button data-a="app" data-n="${n}"><span class="ico">${x[2]}</span>${esc(x[0])}</button>`).join("")+`</div><div class="acts"><button class="pill" data-a="back">Volver</button></div>`}
+const openPro=()=>{proRender();$("pro").classList.add("on")};
+function proRender(){
+ const pr=S.pro,lk=pr?"":" 🔒",mx=Math.max(1,...items.map(i=>T[i.id]||0));
+ $("pro").innerHTML=`<div class="pbody"><div class="row" style="border:0;padding:0;background:none"><button class="ic" data-p="back" aria-label="Volver">←</button><h2 style="margin:0">ASO Pro</h2></div>
+ <p class="hint">ASO · All Social in One. Lo básico es gratis y sin anuncios; Pro suma extras que no estorban.</p>
+ <div class="card"><b>${pr?"✨ Pro activo":"Prueba Pro 7 días gratis"}</b><p class="note">USD 1,99/mes o 14,99/año. Demo: en la app real se cobra con Google Play.</p><button class="pill main" data-p="tog">${pr?"Cancelar (demo)":"Probar Pro"}</button></div><p class="err" id="pm" role="alert"></p>
+ <h3>Espacios${lk}</h3><p class="hint">Cada espacio tiene sus pestañas y sesiones propias, por ejemplo dos cuentas de la misma red. El botón 🗂 de arriba los alterna.</p>
+ ${W.map((w,n)=>`<button class="row" style="width:100%;text-align:left" data-p="ws" data-n="${n}"><span class="ico">${n===wi?"●":"○"}</span><div class="txt"><b>${esc(w.name)}</b><small>${w.items.length} apps</small></div></button>`).join("")}
+ <div class="row" style="border:0;padding:0;background:none"><input type="text" id="wn" placeholder="Nuevo espacio"><button class="pill" data-p="wadd">+ Crear</button></div>
+ <h3>APK para suscritos${lk}</h3><div class="row"><span class="ico">📦</span><div class="txt"><b>Instalar archivos .apk</b><small>Próximamente: enlace de descarga privado solo para suscritos</small></div></div>
+ <h3>Temas${lk}</h3><div class="acts" style="margin:0">${PACKS.map(k=>`<button class="pill${S.pack===k[0]?" main":""}" data-p="pack" data-k="${k[0]}"><i class="dot" style="display:inline-block;vertical-align:middle;margin-right:6px;width:12px;height:12px;background:${k[2]}"></i>${k[1]}</button>`).join("")}</div>
+ <h3>Bienestar digital${lk}</h3><p class="hint">Uso de hoy en este espacio (datos de ejemplo más tu uso en vivo). Pon un límite diario por app.</p>
+ ${items.map(i=>`<div class="row"><span class="ico">${icon(i)}</span><div class="txt"><b>${esc(i.name)}</b><div class="sk" style="height:8px;margin-top:6px;width:${Math.round((T[i.id]||0)/mx*100)}%;background:${i.color}"></div><small>${Math.round((T[i.id]||0)/60)} min</small></div><select data-p="lim" data-id="${i.id}" aria-label="Límite diario">${LIMS.map(m=>`<option value="${m}"${(S.lim[i.id]||0)===m?" selected":""}>${m?m+" min":"Sin límite"}</option>`).join("")}</select></div>`).join("")}
+ <div class="set">🎯 Modo concentración (atenúa las demás pestañas)<div class="seg"><button data-p="foc" data-v="0" class="${S.focus?"":"on"}">No</button><button data-p="foc" data-v="1" class="${S.focus?"on":""}">Sí</button></div></div></div>`}
+$("wsb").onclick=()=>{if(!S.pro){openPro();return}W[wi].items=items;wi=(wi+1)%W.length;items=W[wi].items;cur=items[0]&&items[0].id;save();render()};
+$("pro").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.p;
+ if(a==="back"){$("pro").classList.remove("on");return}
+ if(a==="tog"){if(!S.pro){openPay();return}S.pro=false;S.pack="def";S.focus=false}
+ else if(!S.pro){$("pm").textContent="Función Pro: toca Probar Pro para usarla.";return}
+ else if(a==="ws"){W[wi].items=items;wi=+b.dataset.n;items=W[wi].items;cur=items[0]&&items[0].id}
+ else if(a==="wadd"){const n=$("wn").value.trim();if(!n)return;W.push({name:n,items:[]})}
+ else if(a==="pack")S.pack=b.dataset.k;
+ else if(a==="foc")S.focus=b.dataset.v==="1";
+ save();render();proRender()});
+$("pro").addEventListener("change",e=>{const t=e.target;if(t.dataset.p!=="lim")return;if(!S.pro){$("pm").textContent="Función Pro: toca Probar Pro para usarla.";t.value=S.lim[t.dataset.id]||0;return}S.lim[t.dataset.id]=+t.value;save();render();proRender()});
+$("view").addEventListener("click",e=>{const a=e.target.closest("[data-ap]"),o=e.target.closest("[data-ok]");if(a)$("apm").textContent="▶ "+a.dataset.ap+" (simulación)";if(o){OK[o.dataset.ok]=1;render()}});
+$("panel").addEventListener("change",e=>{const f=e.target.id==="f-apk"&&e.target.files[0];if(f)addApp({name:f.name,pkg:"archivo .apk · se instala al abrir",ico:"📦",color:"#3DDC84",apk:1})});
+const NOTES=[],N={},NT={Facebook:["2 solicitudes de amistad","Te etiquetaron en una foto"],Instagram:["Ana respondió a tu historia","3 me gusta nuevos"],TikTok:["Tu video superó 1000 vistas"],Spotify:["Nuevo lanzamiento de tus artistas"],"WhatsApp Web":["Mensaje nuevo de Mamá"],Telegram:["5 mensajes sin leer"]};
+W.forEach(w=>w.items.forEach(i=>{N[i.id]=(NT[i.name]||[]).map((m,k)=>({m,t:(k+1)*7}))}));
+let rec=null,ct=null,rt=null,tf=null;
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function toast(m,f){const t=$("toast");t.textContent=m;tf=f||null;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3500)}
+$("toast").onclick=()=>{if(tf)tf();$("toast").classList.remove("on")};
+const openNotes=()=>{mode="notes";sheet();$("sheet").classList.add("open")};
+async function startRec(){
+ rec={t0:Date.now(),chunks:[],mr:null};
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st);rec.mr=mr;mr.ondataavailable=e=>rec.chunks.push(e.data);mr.start()}catch(e){}
+ $("cap").textContent="⏺ 0:00";$("cap").classList.add("rec");
+ rt=setInterval(()=>{if(rec)$("cap").textContent="⏺ "+fmt(Math.round((Date.now()-rec.t0)/1000))},500);
+ toast(rec&&rec.mr?"Grabando nota de voz… toca para detener.":"Grabando (simulado: el navegador no dio el micrófono). Toca para detener.")}
+function stopRec(){
+ clearInterval(rt);const r=rec;rec=null;const s=Math.max(1,Math.round((Date.now()-r.t0)/1000));
+ $("cap").innerHTML=MIC;$("cap").classList.remove("rec");
+ const done=url=>{NOTES.unshift({k:"voz",url,s,sim:!url,at:new Date(),app:(cp()||{}).name||""});toast("Nota de voz guardada ("+fmt(s)+"). Toca para verla.",openNotes)};
+ if(r.mr){r.mr.onstop=()=>{r.mr.stream.getTracks().forEach(t=>t.stop());done(URL.createObjectURL(new Blob(r.chunks,{type:r.mr.mimeType||"audio/webm"})))};r.mr.stop()}else done(null)}
+async function shot(){
+ const c=document.createElement("canvas");c.width=360;c.height=640;const x=c.getContext("2d"),it=cp();let ok=false;
+ try{const st=await navigator.mediaDevices.getDisplayMedia({video:true,preferCurrentTab:true});const v=document.createElement("video");v.srcObject=st;await v.play();c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);st.getTracks().forEach(t=>t.stop());ok=true}catch(e){}
+ if(!ok){x.fillStyle=it?it.color:"#888";x.fillRect(0,0,360,640);x.fillStyle="#fff";x.font="bold 22px sans-serif";x.fillText((it?it.name:"ASO")+" · captura simulada",16,48)}
+ NOTES.unshift({k:"cap",url:c.toDataURL("image/png"),sim:!ok,at:new Date(),app:it?it.name:""});
+ toast(ok?"Captura guardada. Toca para verla.":"Captura simulada (el navegador no dejó capturar). Toca para verla.",openNotes)}
+$("cap").onclick=()=>{if(rec){stopRec();return}if(ct){clearTimeout(ct);ct=null;shot();return}ct=setTimeout(()=>{ct=null;startRec()},320)};
+function notesRender(){$("panel").innerHTML=`<h2>Notas y capturas</h2><p class="hint">1 toque en 🎙 graba una nota de voz (otro toque la detiene); 2 toques toman una captura. Aquí duran la sesión; en la app real quedarían en tu celular.</p>`+(NOTES.length?NOTES.map((n,i)=>`<div class="row">${n.k==="cap"?`<img src="${n.url}" alt="Captura" style="width:56px;height:96px;object-fit:cover;border-radius:4px">`:`<span class="ico">🎙</span>`}<div class="txt"><b>${n.k==="cap"?"Captura":"Nota de voz ("+fmt(n.s)+")"}${n.sim?" · simulada":""}</b><small>${n.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}${n.app?" · "+esc(n.app):""}</small>${n.k==="voz"&&n.url?`<audio controls src="${n.url}" style="width:100%;margin-top:6px"></audio>`:""}</div><button class="ic" data-a="ndel" data-n="${i}" aria-label="Borrar">✕</button></div>`).join(""):`<p class="note">Aún no hay nada.</p>`)+`<div class="acts"><button class="pill" data-a="back">Volver</button></div>`}
+function inboxRender(){const all=[];items.forEach(i=>(N[i.id]||[]).forEach(n=>all.push({i,m:n.m,t:n.t})));all.sort((a,b)=>a.t-b.t);
+ $("panel").innerHTML=`<h2>Bandeja unificada</h2><p class="hint">Las novedades de todas tus apps en un solo lugar (datos de ejemplo). En Android se leerían con el permiso de Acceso a notificaciones.</p>`+(all.length?all.map(a=>`<button class="row" style="width:100%;text-align:left" data-a="go" data-id="${a.i.id}"><span class="ico">${icon(a.i)}</span><div class="txt"><b>${esc(a.i.name)}</b><small>${esc(a.m)} · hace ${a.t} min</small></div></button>`).join(""):`<p class="note">Todo al día ✅</p>`)+`<div class="acts"><button class="pill" data-a="clr">Marcar todo como leído</button><button class="pill" data-a="close">Cerrar</button></div>`}
+$("bell").onclick=()=>{mode="inbox";sheet();$("sheet").classList.add("open")};
+const SQ={q:"",t:"all"},SH={};
+const MSGS=["Tu sonrisa es lo más lindo de hoy.","Hoy vas a lograr algo que te hará sentir orgullo.","Eres más fuerte de lo que crees.","Qué bueno verte por aquí.","Respira hondo: todo va a salir bien.","Mereces un día tan bonito como tú.","Cada pequeño paso cuenta.","Gracias por ser quien eres.","Tu esfuerzo de hoy es la alegría de mañana.","Que tu día brille tanto como tú.","Confía en ti, vas muy bien.","Un abrazo grande para ti.","Tu luz hace mejor cada lugar.","No olvides tomar agua y sonreír."];
+let plan="y",pin="",lockMsg="",onOpen=null,hid=0;
+const webs=()=>items.filter(i=>i.kind!=="app");
+const linkOf=it=>{const h=hs(it.id),p=h.s[h.i];return eu(it).replace(/\/$/,"")+(p==="/"?"":p)};
+function searchRender(){
+ $("panel").innerHTML=`<h2>Búsqueda universal</h2><input type="text" id="sq" placeholder="Buscar en tus apps…" value="${esc(SQ.q)}" autocomplete="off"><div class="acts" style="margin-top:8px"><button class="pill${SQ.t==="all"?" main":""}" data-a="stab" data-id="all">Todas</button>${webs().map(i=>`<button class="pill${SQ.t===i.id?" main":""}" data-a="stab" data-id="${i.id}">${esc(i.name)}</button>`).join("")}</div><div id="sres" style="margin-top:12px"></div>`;
+ $("sq").addEventListener("input",e=>{SQ.q=e.target.value;searchRes()});searchRes();$("sq").focus()}
+function searchRes(){
+ document.querySelectorAll("#panel [data-a=stab]").forEach(b=>b.classList.toggle("main",b.dataset.id===SQ.t));
+ const q=SQ.q.trim(),r=$("sres");if(!r)return;
+ if(!q){r.innerHTML='<p class="note">Escribe algo y elige dónde buscar. En la app real se abre la búsqueda de cada sitio.</p>';return}
+ const t=SQ.t==="all"?webs():webs().filter(i=>i.id===SQ.t);
+ r.innerHTML=(SQ.t==="all"&&t.length>1?`<button class="row" style="width:100%;text-align:left" data-a="sall"><span class="ico">🔍</span><div class="txt"><b>Buscar “${esc(q)}” en todas</b><small>Abre la búsqueda en ${t.length} pestañas</small></div></button>`:"")+(t.map(i=>`<button class="row" style="width:100%;text-align:left" data-a="sgo" data-id="${i.id}"><span class="ico">${icon(i)}</span><div class="txt"><b>${esc(i.name)}</b><small>Buscar “${esc(q)}” en ${esc(host(eu(i)))}</small></div></button>`).join("")||'<p class="note">No hay pestañas web en este espacio.</p>')}
+function goSearch(id){const q=SQ.q.trim();if(!q)return;const ids=id?[id]:webs().map(i=>i.id);ids.forEach(k=>{const h=hs(k);h.s=h.s.slice(0,h.i+1);h.s.push("/search?q="+encodeURIComponent(q));h.i++});cur=ids[0];close();render()}
+function sendRender(){const it=cp();
+ $("panel").innerHTML=`<h2>Enviar a otra pestaña</h2>`+(!it||it.kind==="app"?`<p class="note">Las apps instaladas no se pueden enviar. Elige una pestaña web.</p>`:`<p class="hint" style="word-break:break-all">Enlace: ${esc(linkOf(it))}</p>`+(items.filter(i=>i.id!==it.id).map(i=>`<button class="row" style="width:100%;text-align:left" data-a="send" data-id="${i.id}"><span class="ico">${icon(i)}</span><div class="txt"><b>${esc(i.name)}</b><small>${i.kind==="app"?"Copia el enlace y abre la app":"Llega como tarjeta en la pestaña"}</small></div></button>`).join("")||`<p class="note">Necesitas otra pestaña en este espacio.</p>`))+`<div class="acts"><button class="pill" data-a="close">Cerrar</button></div>`}
+function sendTo(id){const it=cp();if(!it||it.kind==="app")return;const l=linkOf(it);try{navigator.clipboard.writeText(l)}catch(e){}(SH[id]=SH[id]||[]).push({from:it.name,link:l});cur=id;close();render();toast("📨 Enlace enviado y copiado")}
+const shared=it=>(SH[it.id]||[]).map((s,k)=>`<div class="card"><b>📨 Recibido de ${esc(s.from)}</b><p class="note" style="word-break:break-all">${esc(s.link)}</p><div class="acts" style="margin:0"><button class="pill" data-sh="open" data-k="${k}">Abrir aquí</button><button class="pill" data-sh="copy" data-k="${k}">Copiar</button><button class="pill" data-sh="del" data-k="${k}">Descartar</button></div></div>`).join("");
+const MIC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const ACCS=["#0067c0","#107C10","#E81123","#8E24AA","#FF8C00","#E1306C","#00897B","#444444"];
+const onAcc=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b>.55?"#000":"#fff"};
+const DL=[];
+const openDl=()=>{mode="dl";sheet();$("sheet").classList.add("open")};
+function addDl(it){const d={n:it.name.replace(/\W+/g,"")+"_"+uid().slice(0,4)+(it.name==="TikTok"?".mp4":".jpg"),app:it.name,p:0};DL.unshift(d);
+ const t=setInterval(()=>{d.p=Math.min(100,d.p+20);if(mode==="dl")dlRender();if(d.p>=100){clearInterval(t);toast("✅ Descargado: "+d.n,openDl)}},500);toast("⬇ Descargando "+d.n+"…",openDl)}
+function dlRender(){$("panel").innerHTML=`<h2>Descargas</h2><p class="hint">Archivos que guardas desde tus apps (ejemplo). En Android irían a la carpeta Descargas del celular, y cada sitio decide qué se puede guardar.</p>`+(DL.length?DL.map((d,i)=>`<div class="row"><span class="ico">${d.n.endsWith("mp4")?"🎬":"🖼️"}</span><div class="txt"><b>${esc(d.n)}</b><small>${esc(d.app)} · ${d.p<100?d.p+"%":"Listo"}</small>${d.p<100?`<div class="sk" style="height:5px;margin-top:5px;width:${d.p}%;background:var(--acc)"></div>`:""}</div><button class="ic" data-a="dldel" data-n="${i}" aria-label="Borrar">✕</button></div>`).join(""):`<p class="note">Aún no hay descargas. Abre una publicación y toca ⬇ Descargar.</p>`)+`<div class="acts"><button class="pill" data-a="back">Volver</button></div>`}
+$("view").addEventListener("click",e=>{if(e.target.closest("[data-dl]")&&cp())addDl(cp())});
+function linksRender(){$("panel").innerHTML=`<h2>Abrir enlaces en ASO</h2><p class="hint">Cuando tocas un enlace en WhatsApp u otra app, ASO lo abre en la pestaña que corresponde (o crea una). En Android hay que elegir a ASO como navegador predeterminado; si la app oficial está instalada, el sistema puede seguir abriendo sus enlaces en ella.</p><label class="chk"><input type="checkbox" id="lkon" ${S.links?"checked":""}> Activado</label><label for="lku">Probar con un enlace recibido</label><input type="text" id="lku" placeholder="https://www.instagram.com/p/abc123" inputmode="url" autocapitalize="off"><div class="err" id="lke" role="alert"></div><div class="acts"><button class="pill main" data-a="lkgo">Abrir en ASO</button><button class="pill" data-a="back">Volver</button></div>`}
+$("panel").addEventListener("change",e=>{if(e.target.id==="lkon"){S.links=e.target.checked;save()}});
+const MOB={"www.facebook.com":"m.facebook.com","www.youtube.com":"m.youtube.com","www.twitch.tv":"m.twitch.tv"};
+function eu(it){if(it.kind==="app")return it.url;try{const u=new URL(it.url);if(S.view==="mob"&&!it.desktop&&MOB[u.host]){u.host=MOB[u.host];return u.origin+(u.pathname==="/"?"":u.pathname)}}catch(e){}return it.url}
+let TM=null,tmAsk=0,lp=null;
+function tabMenu(id){TM=id;tmAsk=0;mode="tabmenu";sheet();$("sheet").classList.add("open")}
+function tabMenuRender(){const t=items.find(x=>x.id===TM);if(!t){close();return}
+ const b=(a,ic,tx,x)=>`<button class="row" style="width:100%;text-align:left" data-a="${a}"${x||""}><span class="ico">${ic}</span><div class="txt"><b>${tx}</b></div></button>`;
+ $("panel").innerHTML=`<h2><span class="ico" style="vertical-align:middle">${icon(t)}</span> ${esc(t.name)}</h2>`+b("tm-rel","⟳","Recargar")+b("tm-pin","📌",t.pin?"Desfijar":"Fijar al inicio")+b("tm-mute",t.mute?"🔔":"🔕",t.mute?"Activar avisos":"Silenciar avisos")+b("tm-dup","⧉","Duplicar")+W.map((w,n)=>n===wi?"":b("tm-mv","🗂","Mover a "+esc(w.name)+(S.pro?"":" 🔒"),` data-n="${n}"`)).join("")+(tmAsk?b("tm-del","⚠️","Toca otra vez para cerrar"):b("tm-ask","✕","Cerrar pestaña"))+`<div class="acts"><button class="pill" data-a="close">Listo</button></div>`}
+$("tabs").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-tab]");if(b){e.preventDefault();tabMenu(b.dataset.tab)}});
+$("tabs").addEventListener("touchstart",e=>{const b=e.target.closest("[data-tab]");if(b)lp=setTimeout(()=>tabMenu(b.dataset.tab),550)},{passive:true});
+["touchend","touchmove","touchcancel"].forEach(t=>$("tabs").addEventListener(t,()=>clearTimeout(lp)));
+$("srch").onclick=()=>{mode="search";sheet();$("sheet").classList.add("open")};
+$("snd").onclick=()=>{mode="send";sheet();$("sheet").classList.add("open")};
+$("view").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(!b)return;const l=SH[cur],k=+b.dataset.k,s=l&&l[k];if(!s)return;
+ if(b.dataset.sh==="copy"){try{navigator.clipboard.writeText(s.link)}catch(x){}toast("Enlace copiado");return}
+ if(b.dataset.sh==="open"){const h=hs(cur);h.s=h.s.slice(0,h.i+1);h.s.push("/shared/"+uid().slice(0,4));h.i++}
+ l.splice(k,1);render()});
+function payRender(){$("pay").innerHTML=`<div class="box"><h2 style="margin:0 0 4px;font-size:18px">Suscripción a ASO Pro</h2><p class="hint">Simulación del cobro de Google Play. Google administra el pago y ASO nunca ve tu tarjeta.</p>
+<button class="opt${plan==="y"?" on":""}" data-y="y"><span>${plan==="y"?"●":"○"}</span><div class="txt"><b>Anual · USD 14,99</b><small>7 días gratis, luego se renueva cada año</small></div></button>
+<button class="opt${plan==="m"?" on":""}" data-y="m"><span>${plan==="m"?"●":"○"}</span><div class="txt"><b>Mensual · USD 1,99</b><small>7 días gratis, luego se renueva cada mes</small></div></button>
+<div class="row" style="margin-top:10px"><span class="ico">💳</span><div class="txt"><b>Visa ···· 4242</b><small>Método de pago de tu cuenta de Google (ejemplo)</small></div></div>
+<p class="hint">No pagas hoy. Cancela cuando quieras en Play Store → Pagos y suscripciones.</p>
+<div class="acts"><button class="pill main" data-y="buy">Suscribirme</button><button class="pill" data-y="no">Ahora no</button></div></div>`}
+function openPay(){payRender();$("pay").classList.add("on")}
+$("pay").addEventListener("click",e=>{const b=e.target.closest("[data-y]");if(!b){if(e.target.id==="pay")$("pay").classList.remove("on");return}const y=b.dataset.y;
+ if(y==="y"||y==="m"){plan=y;payRender()}else if(y==="no")$("pay").classList.remove("on");
+ else{S.pro=true;save();$("pay").classList.remove("on");render();proRender();toast("✨ ASO Pro activo. ¡Gracias!")}});
+function lockSetRender(){$("panel").innerHTML=`<h2>Código de acceso</h2><p class="hint">Se pide cada vez que abres ASO, con una frase distinta.</p><label class="chk"><input type="checkbox" id="lon" ${S.lock?"checked":""}> Pedir código al abrir</label><label for="lc">Código (4 números)</label><input type="text" id="lc" inputmode="numeric" maxlength="4" value="${esc(S.code||"")}"><label for="lm">Mis frases (una por línea; vacío = frases de ASO)</label><textarea id="lm" rows="5">${esc((S.msgs||[]).join("\n"))}</textarea><div class="err" id="le" role="alert"></div><div class="acts"><button class="pill main" data-a="lsave">Guardar</button><button class="pill" data-a="back">Volver</button></div>`}
+function pickMsg(){const p=S.msgs&&S.msgs.length?S.msgs:MSGS;let k=0;if(p.length>1)do{k=Math.floor(Math.random()*p.length)}while(k===S.lastMsg);S.lastMsg=k;save();return p[k]}
+function drawLock(err){$("lock").innerHTML=`<div style="font-size:40px">💛</div><h1 style="font-size:24px;font-weight:600;max-width:320px;margin:10px 0 4px">${esc(lockMsg)}</h1><p class="hint">Ingresa tu código para entrar a ASO</p><div class="pd">${[0,1,2,3].map(k=>`<i class="${k<pin.length?"f":""}"></i>`).join("")}</div><div class="err" role="alert">${err||""}</div><div class="kp">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button data-k="${k}" aria-label="${k}">${k}</button>`).join("")}</div>${S.code==="1234"?'<p class="hint" style="margin-top:14px">Demo: el código es 1234</p>':""}`}
+function lockShow(f){onOpen=f||null;pin="";lockMsg=pickMsg();drawLock();$("lock").classList.add("on")}
+$("lock").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+ if(k==="⌫")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
+ if(pin.length===4){if(pin===S.code){$("lock").classList.remove("on");pin="";if(onOpen){onOpen();onOpen=null}}else{pin="";drawLock("Código incorrecto")}return}
+ drawLock()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(S.lock&&S.code&&hid&&Date.now()-hid>20000&&!$("lock").classList.contains("on"))lockShow()});
+render();
+const resume=D&&D.cur&&cur===D.cur&&cp()?()=>toast("↩ Seguiste en "+cp().name+" · "+W[wi].name):()=>{};
+if(S.lock&&/^\d{4}$/.test(S.code||""))lockShow(resume);else resume();
+</script>
+</body>
+</html>
